@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каталог АгроГайки в Telegram — макет</title>
+<meta name="claude:search" content="Макет міні-застосунку Telegram для магазину запчастин до сільгосптехніки. Покупець шукає запчастину, переглядає групи товарів і картки з ціною, додає в кошик і переходить до оформлення. Схоже на каталог інтернет-магазину в Telegram-боті.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2e8,#10160f);--card:light-dark(#fff,#1b2419);--ink:light-dark(#18240f,#eaf1e3);--mut:light-dark(#5d6b55,#9fb093);--g:#1f6b2e;--g2:light-dark(#dcebd3,#23361f);--y:#f2c230;--line:light-dark(#dfe6d7,#2a3826)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:light-dark(#d9e2cf,#070a06);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:18px;padding:18px 12px 40px}
+.intro{max-width:760px;width:100%}
+.intro h1{font-size:clamp(24px,4vw,36px);line-height:1.1;margin:0 0 8px}
+.intro p{margin:0 0 6px;color:var(--mut)}
+.phone{width:100%;max-width:400px;height:780px;background:var(--bg);border-radius:30px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.25);border:8px solid #111}
+.tg{background:#17212b;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:14px}
+.tg b{flex:1;text-align:center;font-weight:500}.tg small{display:block;color:#8aa;font-weight:400}
+.scr{position:absolute;top:54px;bottom:0;left:0;right:0;overflow-y:auto;padding-bottom:90px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:20px;display:grid;place-items:center;cursor:pointer;position:relative;flex:none}
+.brand{flex:1;text-align:center}.brand b{display:block;font-size:22px;color:var(--g);letter-spacing:.2px}.brand span{font-size:12px;color:var(--mut)}
+:root:not([data-theme=light]) .brand b{color:light-dark(var(--g),#7fcf73)}
+.badge{position:absolute;top:-3px;right:-3px;background:#d93b2b;color:#fff;font-size:12px;border-radius:10px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
+.search{margin:8px 14px 4px;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:24px;padding:0 16px;border:1px solid var(--line)}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:16px Rubik,sans-serif;height:46px;outline:0}
+h2{font-size:18px;margin:18px 14px 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 a{font-size:14px;color:var(--g);font-weight:500;cursor:pointer;text-decoration:underline}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px}
+.grp{background:var(--card);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer;border:1px solid var(--line);text-align:left;color:var(--ink);font:inherit}
+.grp i{font-style:normal;font-size:26px;width:44px;height:44px;border-radius:12px;background:var(--g2);display:grid;place-items:center;flex:none}
+.grp b{font-size:13px;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.grp small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.row{display:flex;overflow-x:auto;gap:10px;padding:0 14px 4px;scroll-snap-type:x mandatory}
+.row .card{flex:0 0 calc(50% - 5px);scroll-snap-align:start}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px}
+.card{background:var(--card);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);cursor:pointer}
+.ph{aspect-ratio:1;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:44px;position:relative}
+.ph em{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:10px;color:var(--mut);background:var(--card);border-radius:6px;padding:1px 5px}
+.nm{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:49px}
+.st{font-size:11px;color:var(--mut)}.st.ok{color:light-dark(#1f7a33,#7fcf73)}
+.pr{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.pr b{font-size:16px}
+.add{width:38px;height:38px;border-radius:50%;border:0;background:var(--g2);color:var(--ink);font-size:22px;cursor:pointer}
+.qty{display:flex;align-items:center;gap:4px;background:var(--g);color:#fff;border-radius:20px;padding:2px}
+.qty button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 14px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:8px 12px;font:14px Rubik,sans-serif;cursor:pointer}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.back{margin:10px 14px 0;border:0;background:none;color:var(--g);font:500 15px Rubik,sans-serif;cursor:pointer;padding:8px 0}
+.main{position:absolute;left:12px;right:12px;bottom:14px;height:52px;border:0;border-radius:14px;background:var(--g);color:#fff;font:500 16px Rubik,sans-serif;cursor:pointer;display:none;box-shadow:0 6px 18px rgba(31,107,46,.35)}
+.main.show{display:block}
+.det{padding:0 14px}.det .ph{font-size:90px;border-radius:20px}
+.det h3{font-size:19px;line-height:1.25;margin:12px 0 6px}
+.kv{color:var(--mut);font-size:14px;margin:2px 0}
+.ln{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px;margin:0 14px 8px;border:1px solid var(--line)}
+.ln .ph{width:56px;font-size:26px;flex:none}
+.ln div{flex:1}.ln p{margin:0;font-size:13px}
+.tot{margin:10px 14px;font-size:17px;display:flex;justify-content:space-between}
+.note{margin:12px 14px;font-size:13px;color:var(--mut);background:var(--card);border-radius:12px;padding:10px;border:1px dashed var(--line)}
+.drawer{position:absolute;inset:54px 0 0 0;background:rgba(0,0,0,.4);display:none}
+.drawer.show{display:block}
+.drawer nav{background:var(--bg);width:84%;height:100%;overflow-y:auto;padding:12px}
+.drawer button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;border:0;background:none;color:var(--ink);font:14px Rubik,sans-serif;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.side{max-width:760px;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.side div{background:light-dark(#fff,#162013);border-radius:14px;padding:14px}
+.side b{display:block;margin-bottom:4px}
+.side p{margin:0;font-size:14px;color:var(--mut)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.dots{display:flex;justify-content:center;gap:6px;margin:8px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i:first-child{background:var(--g)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:14px 0 8px}.tabs button{flex:1;border:0;background:none;color:var(--mut);font:500 15px Rubik,sans-serif;padding:10px 0;cursor:pointer;border-bottom:3px solid transparent}.tabs button.on{color:var(--ink);border-color:var(--y)}
+.spec{width:100%;border-collapse:collapse;font-size:14px}.spec td{padding:8px}.spec tr:nth-child(odd){background:var(--g2)}
+.buy{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;padding:12px 14px 14px;box-shadow:0 -6px 20px rgba(0,0,0,.12);display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.buy b{font-size:24px}.buy .stp{justify-self:end;display:flex;align-items:center;border:1px solid var(--line);border-radius:12px}.buy .stp button{width:44px;height:40px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}.buy .stp span{min-width:28px;text-align:center}
+.buy .go{grid-column:1/-1;height:50px;border:0;border-radius:14px;background:var(--g);color:#fff;font:500 17px Rubik,sans-serif;cursor:pointer}
+.ask{font-size:13px;color:light-dark(#9a6b00,#f2c230)}
+.form{padding:0 14px;display:grid;gap:10px}.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.form input,.form select,.form textarea{font:16px Rubik,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+.seg{display:flex;gap:8px}.seg label{flex:1;display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--ink);font-size:14px}
+.x{width:32px;height:32px;border-radius:50%;border:0;background:light-dark(#fde3df,#3a1d19);color:#d93b2b;cursor:pointer;flex:none;align-self:flex-start}
+.empty{text-align:center;color:var(--mut);padding:30px 20px}
+.wrap{padding:0;display:block}.phone{max-width:none;width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}.scr{top:0}
+body{background:var(--bg)}.ph img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff}
+.load{padding:60px 20px;text-align:center;color:var(--mut)}
+</style><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
+<div class="wrap">
+<div class="phone">
+<div class="scr" id="scr"><div class="load">Завантажую каталог…</div></div>
+<div class="drawer" id="drawer"><nav id="nav"></nav></div>
+<button class="main" id="main"></button>
+</div>
+</div>
+<script>
+// Адреса публічного каталогу (окремий веб-застосунок «Каталог бота»: лише назви, ціни, наявність, фото).
+// Тут НЕМАЄ і не повинно бути токена бота, ключа Prom чи даних клієнтів.
+const CAT_URL='https://script.google.com/macros/s/AKfycbzDzrGbJSXC5ca8bxK780eBtSDnGZm5Li9ANl9pjz-ELJu6IKf8eJ5z1S1Wc3QCzqVM/exec';
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){tg.ready();tg.expand();document.documentElement.style.colorScheme=tg.colorScheme||'light dark'}
+fetch(CAT_URL).then(r=>r.json()).then(j=>start(j.i||[])).catch(()=>{document.getElementById('scr').innerHTML='<div class="load">Не вдалося завантажити каталог. Закрийте й відкрийте ще раз.</div>'});
+function start(D){
+const items=D.map((r,i)=>({i,n:r[0],p:r[1]>0?r[1]:0,s:r[2],g:r[3]||'Інше',sku:r[4],m:r[5],img:r[6]||'',id:String(r[7]),q:(r[0]+' '+r[4]+' '+r[3]).toLowerCase()}));
+const ico=g=>{g=g.toLowerCase();return /карто/.test(g)?'🥔':/косил|кошар|косар|нож/.test(g)?'🌾':/опрыск|оприск|насос|фильтр|фільтр|фитинг|маномет/.test(g)?'💧':/борон|диск|каток|котк/.test(g)?'⚙️':/плуг/.test(g)?'🚜':/культив|окуч|рыхл/.test(g)?'🌱':/кардан/.test(g)?'🔩':/удобр|разбрас/.test(g)?'🧂':/грабл/.test(g)?'🧹':/сеял/.test(g)?'🌻':/фрез/.test(g)?'🌀':/бур/.test(g)?'🕳️':/трактор/.test(g)?'🚜':/шпагат/.test(g)?'🧶':/камер/.test(g)?'⭕':'🔧'};
+const grp={};items.forEach(t=>{(grp[t.g]=grp[t.g]||[]).push(t)});
+const groups=Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length);
+const cart={},seen=[];let view={v:'home'},hist=[];
+const $=id=>document.getElementById(id);
+const pic=t=>t.img?`<img loading="lazy" alt="" src="${esc(t.img)}">`:ico(t.g);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>!n?'<span class="ask">ціну уточнюйте</span>':String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴';
+const norm=s=>s.toLowerCase().replace(/[ёє]/g,'е').replace(/[ыіїi]/g,'и').replace(/э/g,'е').replace(/ґ/g,'г').replace(/[^a-zа-я0-9]+/g,' ');
+items.forEach(t=>t.nq=norm(t.q));
+const stTxt=s=>s===2?'<span class="st ok">✅ Є в наявності</span>':s===1?'<span class="st">🚚 Під замовлення</span>':'<span class="st">❌ Немає</span>';
+function qtyCtl(t){const q=cart[t.i]||0;return q?`<span class="qty"><button data-m="${t.i}" aria-label="Менше">−</button>${q}<button data-a="${t.i}" aria-label="Більше">+</button></span>`:(t.s&&t.p?`<button class="add" data-a="${t.i}" aria-label="Додати в кошик">+</button>`:'')}
+function card(t){return `<div class="card" data-o="${t.i}"><div class="ph">${pic(t)}</div>${stTxt(t.s)}<div class="nm">${esc(t.n)}</div><div class="pr"><b>${money(t.p)}</b>${qtyCtl(t)}</div></div>`}
+function grpTile(g){return `<button class="grp" data-g="${esc(g)}"><i>${ico(g)}</i><span><b>${esc(g)}</b><small>${grp[g].length} товарів</small></span></button>`}
+function render(){
+ const s=$('scr');let h='';
+ const top=`<div class="top"><button class="ib" id="menu" aria-label="Групи">☰</button><div class="brand"><b>🌾 АгроГайка</b><span>запчастини до агротехніки</span></div><button class="ib" id="cartb" aria-label="Кошик">🛒${cnt()?`<span class="badge">${cnt()}</span>`:''}</button></div>`;
+ const search=`<label class="search"><span>🔍</span><input id="q" placeholder="Пошук запчастини…" value="${esc(view.q||'')}" autocomplete="off"></label>`;
+ if(view.v==='home'){
+  const hits=items.filter(t=>t.m>0).slice(0,12);
+  h=top+search+`<div class="chips">${groups.slice(0,8).map(g=>`<button class="chip" data-g="${esc(g)}">${ico(g)} ${esc(g.replace(/^Запчасти (к|для) /,''))}</button>`).join('')}</div>`+
+  `<h2>📦 Є на нашому складі <a data-all="1">Усі групи</a></h2><div class="row">${hits.map(card).join('')}</div>`+
+  `<h2>📂 Каталог</h2><div class="groups">${groups.slice(0,10).map(grpTile).join('')}</div><h2><a data-all="1">Показати всі ${groups.length} груп</a></h2>`;
+ }else if(view.v==='all'){
+  h=top+`<button class="back" data-back="1">← Назад</button><h2>📂 Усі групи</h2><div class="groups">${groups.map(grpTile).join('')}</div>`;
+ }else if(view.v==='grp'){
+  const L=grp[view.g].slice().sort((a,b)=>b.s-a.s);
+  h=top+`<button class="back" data-back="1">← Назад</button><h2>${ico(view.g)} ${esc(view.g)}</h2><div class="cards">${L.map(card).join('')}</div>`;
+ }else if(view.v==='q'){
+  const tk=norm(view.q).split(' ').filter(x=>x.length>1).map(x=>x.length>5?x.slice(0,-2):x);
+  const L=tk.length?items.filter(t=>tk.every(k=>t.nq.includes(k))).sort((a,b)=>b.s-a.s):[];
+  h=top+search+`<button class="back" data-back="1">← Назад</button><h2>Знайдено: ${L.length}</h2>`+(L.length?`<div class="cards">${L.slice(0,40).map(card).join('')}</div>`:`<div class="empty">Нічого не знайшлося. Спробуйте одне слово або напишіть Ользі в чаті.</div>`);
+ }else if(view.v==='det'){
+  const t=items[view.id];if(!seen.includes(t.i))seen.unshift(t.i);
+  const tab=view.tab||'o';
+  const sameG=grp[t.g].filter(x=>x.i!==t.i).slice(0,4);
+  h=`<div class="top"><button class="ib" data-back="1" aria-label="Назад">←</button><label class="search" style="flex:1;margin:0"><span>🔍</span><input id="q" placeholder="Пошук запчастини…" autocomplete="off"></label><button class="ib" id="cartb" aria-label="Кошик">🛒${cnt()?`<span class="badge">${cnt()}</span>`:''}</button></div>
+  <div class="det"><div class="ph">${pic(t)}</div><div class="dots"><i></i><i></i><i></i></div><h3>${esc(t.n)}</h3>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${stTxt(t.s)}<span class="kv">Код товару: ${esc(t.sku||'—')}</span></div>
+  <div class="tabs"><button data-tab="o" class="${tab==='o'?'on':''}">Опис</button><button data-tab="c" class="${tab==='c'?'on':''}">Характеристики</button><button data-tab="a" class="${tab==='a'?'on':''}">Схожі</button></div>
+  ${tab==='o'?`<p class="kv">Опис і характеристики є на сайті <a href="https://agrogayka.com.ua" target="_blank">agrogayka.com.ua</a>. Питання про сумісність можна поставити Ользі в чаті бота.</p>`:tab==='c'?`<table class="spec"><tr><td>Група</td><td>${esc(t.g)}</td></tr><tr><td>Код товару</td><td>${esc(t.sku||'—')}</td></tr><tr><td>Наявність</td><td>${t.s===2?'Є в наявності':t.s===1?'Під замовлення':'Немає'}</td></tr></table>`:`<div class="cards" style="padding:0">${sameG.map(card).join('')}</div>`}
+  ${seen.length>1?`<h2 style="margin-left:0">👀 Переглянуті товари</h2><div class="row" style="padding:0">${seen.filter(i=>i!==t.i).slice(0,6).map(i=>card(items[i])).join('')}</div>`:''}
+  <div style="height:150px"></div></div>`;
+ }else if(view.v==='form'){
+  h=`<button class="back" data-back="1">← До кошика</button><h2>📦 Дані для доставки</h2><form class="form" id="f">
+  <label>Прізвище та ім'я одержувача<input id="fio" required autocomplete="name" placeholder="Як у паспорті"></label>
+  <label>Телефон<input id="tel" type="tel" required autocomplete="tel" placeholder="+380"></label>
+  <label>Область<select id="obl">${['Вінницька','Волинська','Дніпропетровська','Житомирська','Закарпатська','Івано-Франківська','Київська','Кіровоградська','Львівська','Миколаївська','Одеська','Полтавська','Рівненська','Сумська','Тернопільська','Харківська','Хмельницька','Черкаська','Чернівецька','Чернігівська'].map(o=>`<option${o==='Львівська'?' selected':''}>${o}</option>`).join('')}</select></label>
+  <label>Місто або село<input id="town" required placeholder="Напр. Сокаль"></label>
+  <div class="seg"><label><input type="radio" name="dl" id="dl1" checked> Відділення НП</label><label><input type="radio" name="dl" id="dl2"> Кур'єр НП</label></div>
+  <label>Номер відділення або адреса<input id="wh" required placeholder="Відділення №1"></label>
+  <div class="seg"><label><input type="radio" name="pay" id="pay1" checked> Оплата при отриманні</label><label><input type="radio" name="pay" id="pay2"> На рахунок ФОП</label></div>
+  <label>Коментар (необов'язково)<textarea id="cmt" rows="2" placeholder="Модель техніки, зручний час"></textarea></label>
+  <p class="kv">Разом: <b>${money(sum())}</b> + доставка за тарифом Нової Пошти.</p></form>`;
+ }else if(view.v==='cart'){
+  const L=Object.keys(cart).map(i=>items[i]);
+  h=top+`<button class="back" data-back="1">← Назад</button><h2>🛒 Кошик</h2>`+(L.length?L.map(t=>`<div class="ln"><div class="ph">${pic(t)}</div><div><p>${esc(t.n)}</p><b>${money(t.p*cart[t.i])}</b><div style="margin-top:6px">${qtyCtl(t)}</div></div><button class="x" data-del="${t.i}" aria-label="Видалити">✕</button></div>`).join('')+`<div class="tot"><span>Разом</span><b>${money(sum())}</b></div>`:`<div class="empty">Кошик порожній</div>`);
+ }else if(view.v==='done'){
+  h=`<div class="empty" style="padding-top:60px"><div style="font-size:60px">✅</div><h3>Дякуємо, замовлення прийнято!</h3><p>Ольга перевірить наявність і напише в чаті. Номер ТТН бот надішле, щойно посилку відправимо.</p><button class="chip on" data-home="1">Повернутися в каталог</button></div>`;
+ }
+ s.innerHTML=h;if(view.v==='form')fillForm();
+ const m=$('main');m.className='main';
+ if(view.v==='det'){const t=items[view.id];const q=cart[t.i]||0;s.insertAdjacentHTML('beforeend','');
+   const bar=document.createElement('div');bar.className='buy';bar.innerHTML=t.p?`<b>${money(t.p)}</b><span class="stp"><button data-m="${t.i}" aria-label="Менше">−</button><span>${q}</span><button data-a="${t.i}" aria-label="Більше">+</button></span><button class="go" data-buy="${t.i}">${q?'🛒 До кошика':'Купити'}</button>`:`<b>${money(0)}</b><span></span><button class="go" data-askp="${t.id}">💬 Запитати ціну в Ольги</button>`;s.appendChild(bar);bar.style.position='sticky';bar.style.marginTop='-140px';}
+ else if(view.v==='cart'&&cnt()){m.textContent='Оформити замовлення · '+sum().toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴';m.className='main show';m.onclick=()=>go({v:'form'})}
+ else if(view.v==='form'){m.textContent='✅ Підтвердити замовлення';m.className='main show';m.onclick=()=>{const f=$('f');if(!f.reportValidity())return;sendOrder()}}
+ else if(cnt()&&view.v!=='done'){m.textContent='🛒 Кошик · '+cnt()+' шт · '+sum().toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴';m.className='main show';m.onclick=()=>go({v:'cart'})}
+ const q=$('q');if(q){q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(()=>{const v=q.value.trim();if(v.length>1){const pos=q.selectionStart;view.v==='q'?(view.q=v,render()):go({v:'q',q:v});const n=$('q');n.focus();n.setSelectionRange(pos,pos)}},350)}}
+}
+const FK=['fio','tel','obl','town','wh','cmt'];
+function sendOrder(){const f={};FK.forEach(k=>f[k]=$(k).value.trim());f.dl=$('dl2').checked?'courier':'np';f.pay=$('pay2').checked?'fop':'cod';
+ try{localStorage.setItem('agForm',JSON.stringify({fio:f.fio,tel:f.tel,obl:f.obl,town:f.town,wh:f.wh,dl:f.dl,pay:f.pay}))}catch(e){}
+ const c=Object.keys(cart).map(i=>[items[i].id,cart[i]]);
+ if(!tg||!tg.initData){alert('Відкрийте каталог кнопкою «🛍 Каталог» у боті АгроГайки.');return}
+ tg.sendData(JSON.stringify({v:1,c,f}).slice(0,4096))}
+function alertBox(id){if(!tg||!tg.initData){alert('Відкрийте каталог кнопкою у боті АгроГайки.');return}tg.sendData(JSON.stringify({v:1,ask:id}))}
+function fillForm(){try{const s=JSON.parse(localStorage.getItem('agForm')||'{}');['fio','tel','obl','town','wh'].forEach(k=>{if(s[k])$(k).value=s[k]});if(s.dl==='courier')$('dl2').checked=true;if(s.pay==='fop')$('pay2').checked=true}catch(e){}}
+const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const sum=()=>Object.keys(cart).reduce((a,i)=>a+items[i].p*cart[i],0);
+function go(v){hist.push(view);view=v;render();$('scr').scrollTop=0}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-tab],[data-del],[data-buy],[data-askp],[data-a],[data-m],[data-g],[data-o],[data-back],[data-all],[data-home],#menu,#cartb,#drawer');if(!b)return;
+ if(b.dataset.tab){view.tab=b.dataset.tab;render();return}
+ if(b.dataset.del!=null){delete cart[b.dataset.del];render();return}
+ if(b.dataset.buy!=null){if(!cart[b.dataset.buy])cart[b.dataset.buy]=1;go({v:'cart'});return}
+ if(b.dataset.askp){alertBox(b.dataset.askp);return}
+ if(b.dataset.a!=null){cart[b.dataset.a]=(cart[b.dataset.a]||0)+1;render();return}
+ if(b.dataset.m!=null){const k=b.dataset.m;cart[k]--;if(cart[k]<=0)delete cart[k];render();return}
+ if(b.id==='drawer'){if(e.target===b)b.classList.remove('show');return}
+ if(b.dataset.g!=null){$('drawer').classList.remove('show');go({v:'grp',g:b.dataset.g});return}
+ if(b.dataset.o!=null){go({v:'det',id:+b.dataset.o});return}
+ if(b.dataset.back){view=hist.pop()||{v:'home'};render();return}
+ if(b.dataset.all){go({v:'all'});return}
+ if(b.dataset.home){hist=[];view={v:'home'};render();return}
+ if(b.id==='menu'){$('drawer').classList.add('show');return}
+ if(b.id==='cartb'){go({v:'cart'});return}
+});
+$('nav').innerHTML='<h2 style="margin:6px 4px 10px">📂 Групи товарів</h2>'+groups.map(g=>`<button data-g="${esc(g)}"><span>${ico(g)}</span><span>${esc(g)} · ${grp[g].length}</span></button>`).join('');
+render();
+}
+</script>
+</body></html>
