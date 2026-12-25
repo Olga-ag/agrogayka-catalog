@@ -67,7 +67,8 @@ h2 a{font-size:14px;color:var(--g);font-weight:500;cursor:pointer;text-decoratio
 .side b{display:block;margin-bottom:4px}
 .side p{margin:0;font-size:14px;color:var(--mut)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-.dots{display:flex;justify-content:center;gap:6px;margin:8px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i:first-child{background:var(--g)}
+.dots{display:flex;justify-content:center;gap:6px;margin:8px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--g)}
+.gal .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}.gal .track::-webkit-scrollbar{display:none}.gal .track .ph{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:auto;height:260px;max-height:none;border-radius:20px}
 .tabs{display:flex;border-bottom:1px solid var(--line);margin:14px 0 8px}.tabs button{flex:1;border:0;background:none;color:var(--mut);font:500 15px Rubik,sans-serif;padding:10px 0;cursor:pointer;border-bottom:3px solid transparent}.tabs button.on{color:var(--ink);border-color:var(--y)}
 .spec{width:100%;border-collapse:collapse;font-size:14px}.spec td{padding:8px}.spec tr:nth-child(odd){background:var(--g2)}
 .buy{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;padding:12px 14px 14px;box-shadow:0 -6px 20px rgba(0,0,0,.12);display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
@@ -140,7 +141,7 @@ function render(){
   const tab=view.tab||'o';
   const sameG=grp[t.g].filter(x=>x.i!==t.i).slice(0,4);
   h=`<div class="top"><button class="ib" data-back="1" aria-label="Назад">←</button><label class="search" style="flex:1;margin:0"><span>🔍</span><input id="q" placeholder="Пошук запчастини…" autocomplete="off"></label><button class="ib" id="cartb" aria-label="Кошик">🛒${cnt()?`<span class="badge">${cnt()}</span>`:''}</button></div>
-  <div class="det"><div class="ph">${pic(t)}</div><div class="dots"><i></i><i></i><i></i></div><h3>${esc(t.n)}</h3>
+  <div class="det"><div id="gal">${galHtml(t)}</div><h3>${esc(t.n)}</h3>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${stTxt(t.s)}<span class="kv">Код товару: ${esc(t.sku||'—')}</span></div>
   <div class="tabs"><button data-tab="o" class="${tab==='o'?'on':''}">Опис</button><button data-tab="c" class="${tab==='c'?'on':''}">Характеристики</button><button data-tab="a" class="${tab==='a'?'on':''}">Схожі</button></div>
   <div id="tabBody">${tabBody(t,tab)}</div>
@@ -164,7 +165,7 @@ function render(){
  }else if(view.v==='done'){
   h=`<div class="empty" style="padding-top:60px"><div style="font-size:60px">✅</div><h3>Дякуємо, замовлення прийнято!</h3><p>Менеджер перевірить наявність і напише в чаті. Номер ТТН бот надішле, щойно посилку відправимо.</p><button class="chip on" data-home="1">Повернутися в каталог</button></div>`;
  }
- s.innerHTML=h;if(view.v==='form')fillForm();
+ clearInterval(galT);s.innerHTML=h;if(view.v==='form')fillForm();if(view.v==='det')initGal();
  const m=$('main');m.className='main';
  if(view.v==='det'){const t=items[view.id];const q=cart[t.i]||0;s.insertAdjacentHTML('beforeend','');
    const bar=document.createElement('div');bar.className='buy';bar.innerHTML=t.p?`<b>${money(t.p)}</b><span class="stp"><button data-m="${t.i}" aria-label="Менше">−</button><span>${q}</span><button data-a="${t.i}" aria-label="Більше">+</button></span><button class="go" data-buy="${t.i}">${q?'🛒 До кошика':'Купити'}</button>`:`<b>${money(0)}</b><span></span><button class="go" data-askp="${t.id}">💬 Запитати ціну в менеджера</button>`;s.appendChild(bar);bar.style.position='sticky';bar.style.marginTop='-140px';}
@@ -173,6 +174,15 @@ function render(){
  else if(cnt()&&view.v!=='done'){m.textContent='🛒 Кошик · '+cnt()+' шт · '+sum().toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴';m.className='main show';m.onclick=()=>go({v:'cart'})}
  const q=$('q');if(q){q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(()=>{const v=q.value.trim();if(v.length>1){const pos=q.selectionStart;view.v==='q'?(view.q=v,render()):go({v:'q',q:v});const n=$('q');n.focus();n.setSelectionRange(pos,pos)}},350)}}
 }
+function galHtml(t){const d=DET[t.id],im=d&&Array.isArray(d.im)&&d.im.length?d.im:(t.img?[t.img]:[]);
+ if(im.length<2)return `<div class="ph">${pic(t)}</div>`;
+ return `<div class="gal"><div class="track">${im.map(u=>`<div class="ph"><img loading="lazy" alt="" src="${esc(u.replace(/_w\d+_h\d+_/,'_w640_h640_'))}"></div>`).join('')}</div><div class="dots">${im.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`}
+let galT=null;
+function initGal(){clearInterval(galT);const tr=document.querySelector('#gal .track');if(!tr)return;const dots=[...document.querySelectorAll('#gal .dots i')];
+ const cur=()=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
+ tr.addEventListener('scroll',()=>{const k=cur();dots.forEach((d,i)=>d.classList.toggle('on',i===k))},{passive:true});
+ const stop=()=>clearInterval(galT);tr.addEventListener('touchstart',stop,{passive:true});tr.addEventListener('pointerdown',stop);
+ galT=setInterval(()=>{if(!document.body.contains(tr)){clearInterval(galT);return}const k=(cur()+1)%dots.length;tr.scrollTo({left:k*tr.clientWidth,behavior:'smooth'})},3500)}
 function tabBody(t,tab){
  if(tab==='a'){const sameG=grp[t.g].filter(x=>x.i!==t.i).slice(0,4);return `<div class="cards" style="padding:0">${sameG.map(card).join('')}</div>`}
  const d=DET[t.id];loadDet(t);
@@ -181,7 +191,7 @@ function tabBody(t,tab){
  const rows=(Array.isArray(d.c)?d.c:[]).filter(r=>r&&r[0]&&r[1]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
  return `<table class="spec">${rows}<tr><td>Група</td><td>${esc(t.g)}</td></tr><tr><td>Код товару</td><td>${esc(t.sku||'—')}</td></tr><tr><td>Наявність</td><td>${t.s===2?'Є в наявності':t.s===1?'Під замовлення':'Немає'}</td></tr></table>`}
 function loadDet(t){if(DET[t.id])return;DET[t.id]={wait:1};
- const done=j=>{DET[t.id]={o:String(j&&j.o||''),c:Array.isArray(j&&j.c)?j.c:[]};const b=$('tabBody');if(b&&view.v==='det'&&items[view.id]===t)b.innerHTML=tabBody(t,view.tab||'o')};
+ const done=j=>{DET[t.id]={o:String(j&&j.o||''),c:Array.isArray(j&&j.c)?j.c:[],im:Array.isArray(j&&j.im)?j.im.filter(u=>/^https:\/\/images\.prom\.ua\//.test(u)):[]};if(view.v==='det'&&items[view.id]===t){const b=$('tabBody');if(b)b.innerHTML=tabBody(t,view.tab||'o');const g=$('gal');if(g){g.innerHTML=galHtml(t);initGal()}}};
  fetch(CAT_URL+'?d='+encodeURIComponent(t.id)).then(r=>r.json()).then(done).catch(()=>done(null))}
 /* ── Нова Пошта: населені пункти й відділення з довідника НП (публічні методи, без ключа) ── */
 const NP_URL='https://api.novaposhta.ua/v2.0/json/';
