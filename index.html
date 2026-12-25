@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Каталог АгроГайки в Telegram — макет</title>
+<title>Каталог АгроГайки</title>
 <meta name="claude:search" content="Макет міні-застосунку Telegram для магазину запчастин до сільгосптехніки. Покупець шукає запчастину, переглядає групи товарів і картки з ціною, додає в кошик і переходить до оформлення. Схоже на каталог інтернет-магазину в Telegram-боті.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ h2 a{font-size:14px;color:var(--g);font-weight:500;cursor:pointer;text-decoratio
 .row .card{flex:0 0 calc(50% - 5px);scroll-snap-align:start}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px}
 .card{background:var(--card);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);cursor:pointer}
-.ph{aspect-ratio:1;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:44px;position:relative}
+.ph{aspect-ratio:1;max-height:220px;margin:0 auto;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:44px;position:relative}
 .ph em{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:10px;color:var(--mut);background:var(--card);border-radius:6px;padding:1px 5px}
 .nm{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:49px}
 .st{font-size:11px;color:var(--mut)}.st.ok{color:light-dark(#1f7a33,#7fcf73)}
@@ -118,9 +118,9 @@ function render(){
  const top=`<div class="top"><button class="ib" id="menu" aria-label="Групи">☰</button><div class="brand"><b>🌾 АгроГайка</b><span>запчастини до агротехніки</span></div><button class="ib" id="cartb" aria-label="Кошик">🛒${cnt()?`<span class="badge">${cnt()}</span>`:''}</button></div>`;
  const search=`<label class="search"><span>🔍</span><input id="q" placeholder="Пошук запчастини…" value="${esc(view.q||'')}" autocomplete="off"></label>`;
  if(view.v==='home'){
-  const hits=items.filter(t=>t.m>0).slice(0,12);
+  const hits=items.filter(t=>t.s===2&&t.p>0&&t.img).slice(0,12);
   h=top+search+`<div class="chips">${groups.slice(0,8).map(g=>`<button class="chip" data-g="${esc(g)}">${ico(g)} ${esc(g.replace(/^Запчасти (к|для) /,''))}</button>`).join('')}</div>`+
-  `<h2>📦 Є на нашому складі <a data-all="1">Усі групи</a></h2><div class="row">${hits.map(card).join('')}</div>`+
+  `<h2>✅ Є в наявності <a data-all="1">Усі групи</a></h2><div class="row">${hits.map(card).join('')}</div>`+
   `<h2>📂 Каталог</h2><div class="groups">${groups.slice(0,10).map(grpTile).join('')}</div><h2><a data-all="1">Показати всі ${groups.length} груп</a></h2>`;
  }else if(view.v==='all'){
   h=top+`<button class="back" data-back="1">← Назад</button><h2>📂 Усі групи</h2><div class="groups">${groups.map(grpTile).join('')}</div>`;
