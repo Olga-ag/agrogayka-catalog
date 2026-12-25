@@ -5,7 +5,7 @@
 <meta name="claude:search" content="Макет міні-застосунку Telegram для магазину запчастин до сільгосптехніки. Покупець шукає запчастину, переглядає групи товарів і картки з ціною, додає в кошик і переходить до оформлення. Схоже на каталог інтернет-магазину в Telegram-боті.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef2e8,#10160f);--card:light-dark(#fff,#1b2419);--ink:light-dark(#18240f,#eaf1e3);--mut:light-dark(#5d6b55,#9fb093);--g:#1f6b2e;--g2:light-dark(#dcebd3,#23361f);--y:#f2c230;--line:light-dark(#dfe6d7,#2a3826)}
+:root{color-scheme:light dark;--bg:light-dark(#eff4fa,#0a121c);--card:light-dark(#fff,#142131);--ink:light-dark(#0b1b2e,#eaf2fb);--mut:light-dark(#56687d,#9db1c7);--g:light-dark(#003c7d,#1f6fc0);--g2:light-dark(#e1eefa,#1a3350);--y:#ffc928;--line:light-dark(#d8e3ef,#24384f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:light-dark(#d9e2cf,#070a06);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif}
@@ -17,10 +17,11 @@ body{margin:0;background:light-dark(#d9e2cf,#070a06);color:var(--ink);font:16px/
 .tg{background:#17212b;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:14px}
 .tg b{flex:1;text-align:center;font-weight:500}.tg small{display:block;color:#8aa;font-weight:400}
 .scr{position:absolute;top:54px;bottom:0;left:0;right:0;overflow-y:auto;padding-bottom:90px}
-.top{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#003c7d;margin-bottom:8px}
+.top .ib{background:#1a5499;color:#fff}
 .ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:20px;display:grid;place-items:center;cursor:pointer;position:relative;flex:none}
-.brand{flex:1;text-align:center}.brand b{display:block;font-size:22px;color:var(--g);letter-spacing:.2px}.brand span{font-size:12px;color:var(--mut)}
-:root:not([data-theme=light]) .brand b{color:light-dark(var(--g),#7fcf73)}
+.brand{flex:1;text-align:center}.brand b{display:block;font-size:22px;color:#fff;letter-spacing:.2px}.brand img{display:block;height:40px;max-width:100%;margin:0 auto}.brand span{font-size:12px;color:#cfe0f5}
+
 .badge{position:absolute;top:-3px;right:-3px;background:#d93b2b;color:#fff;font-size:12px;border-radius:10px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
 .search{margin:8px 14px 4px;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:24px;padding:0 16px;border:1px solid var(--line)}
 .search input{flex:1;border:0;background:transparent;color:var(--ink);font:16px Rubik,sans-serif;height:46px;outline:0}
@@ -41,7 +42,7 @@ h2 a{font-size:14px;color:var(--g);font-weight:500;cursor:pointer;text-decoratio
 .st{font-size:11px;color:var(--mut)}.st.ok{color:light-dark(#1f7a33,#7fcf73)}
 .pr{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
 .pr b{font-size:16px}
-.add{width:38px;height:38px;border-radius:50%;border:0;background:var(--g2);color:var(--ink);font-size:22px;cursor:pointer}
+.add{width:38px;height:38px;border-radius:50%;border:0;background:var(--y);color:#002854;font-size:22px;cursor:pointer}
 .qty{display:flex;align-items:center;gap:4px;background:var(--g);color:#fff;border-radius:20px;padding:2px}
 .qty button{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:18px;cursor:pointer}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 14px}
@@ -120,7 +121,7 @@ function card(t){return `<div class="card" data-o="${t.i}"><div class="ph">${pic
 function grpTile(g){return `<button class="grp" data-g="${esc(g)}"><i>${ico(g)}</i><span><b>${esc(g)}</b><small>${grp[g].length} товарів</small></span></button>`}
 function render(){
  const s=$('scr');let h='';
- const top=`<div class="top"><button class="ib" id="menu" aria-label="Групи">☰</button><div class="brand"><b>🌾 АгроГайка</b><span>сільгосптехніка та запчастини</span></div><button class="ib" id="cartb" aria-label="Кошик">🛒${cnt()?`<span class="badge">${cnt()}</span>`:''}</button></div>`;
+ const top=`<div class="top"><button class="ib" id="menu" aria-label="Групи">☰</button><div class="brand"><img src="logo.svg" alt="АгроГайка"><span>сільгосптехніка та запчастини</span></div><button class="ib" id="cartb" aria-label="Кошик">🛒${cnt()?`<span class="badge">${cnt()}</span>`:''}</button></div>`;
  const search=`<label class="search"><span>🔍</span><input id="q" placeholder="Пошук товару…" value="${esc(view.q||'')}" autocomplete="off"></label>`;
  if(view.v==='home'){
   const hits=items.filter(t=>t.s===2&&t.p>0&&t.img).slice(0,12);
@@ -155,7 +156,7 @@ function render(){
   <div class="seg"><label><input type="radio" name="dl" id="dl1" checked>Відділення</label><label><input type="radio" name="dl" id="dl2">Поштомат</label><label><input type="radio" name="dl" id="dl3">Кур'єр</label></div>
   <div class="fld" id="whBox"><label for="wh" id="whLbl">Відділення</label><input id="wh" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Номер або вулиця"><div class="sug" id="sugW"></div></div>
   <label id="aBox" style="display:none">Адреса для кур'єра<input id="addr" autocomplete="street-address" placeholder="Вулиця, будинок, квартира"></label>
-  <p class="hint" id="npHint">Місто й відділення обирайте з підказок Нової Пошти.</p>
+  <p class="hint" id="npHint">Місто й відділення обирайте з підказок Нової Пошти.${kgNeed().mx?` Посилка важить близько ${kgNeed().tot} кг, тому показую лише пункти, що її приймуть.`:''}</p>
   <div class="seg"><label><input type="radio" name="pay" id="pay1" checked>Оплата при отриманні</label><label><input type="radio" name="pay" id="pay2">На рахунок ФОП</label></div>
   <label>Коментар (необов'язково)<textarea id="cmt" rows="2" placeholder="Модель техніки, зручний час"></textarea></label>
   <p class="kv">Разом: <b>${money(sum())}</b> + доставка за тарифом Нової Пошти.</p></form>`;
@@ -208,11 +209,13 @@ function onCity(){const v=$('town').value.trim();if(F.city&&v===F.city.n)return;
 function pickCity(a){F.city={n:a.Present,r:a.Ref};$('town').value=a.Present;sugShow('sugC','');F.wh=null;$('wh').value='';loadWh()}
 function loadWh(){if(!F.city||F.fail)return;const r=F.city.r;F.whs=null;
  np('Address','getWarehouses',{SettlementRef:r,Limit:'500',Page:'1',Language:'UA'}).then(d=>{if(F.city&&F.city.r===r){F.whs=d;if(document.activeElement===$('wh'))onWh()}}).catch(npFail)}
-function whList(){const pm=dlv()==='pm';return (F.whs||[]).filter(w=>pm?/postomat/i.test(w.CategoryOfWarehouse):!/postomat/i.test(w.CategoryOfWarehouse))}
+function kgNeed(){let mx=0,tot=0;for(const i in cart){const w=+items[i].m||0;mx=Math.max(mx,w);tot+=w*cart[i]}return{mx,tot:Math.round(tot*10)/10}}
+function whOk(w,k){const pl=+w.PlaceMaxWeightAllowed||0,tt=+w.TotalMaxWeightAllowed||0;return (!pl||pl>=k.mx)&&(!tt||tt>=k.tot)}/* вага з аркуша «Габарити»; де ваги немає, не фільтруємо */
+function whList(){const pm=dlv()==='pm',k=kgNeed();return (F.whs||[]).filter(w=>(pm?/postomat/i.test(w.CategoryOfWarehouse):!/postomat/i.test(w.CategoryOfWarehouse))&&(!k.mx||whOk(w,k)))}
 function onWh(e){const cur=$('wh').value.trim();if(F.wh&&cur===F.wh.n){if(e&&e.type==='focus')sugShow('sugW','');return}F.wh=null;if(F.fail)return;if(!F.city){sugShow('sugW','<button type="button" disabled>Спершу оберіть населений пункт зі списку</button>');return}
  if(!F.whs){sugShow('sugW','<button type="button" disabled>Завантажую відділення…</button>');return}
  const q=norm(cur).trim(),L=whList().filter(w=>!q||norm(w.Description).includes(q)||String(w.Number)===q).slice(0,40);
- F.wl=L;sugShow('sugW',L.length?L.map((w,i)=>`<button type="button" data-sw="${i}">${esc(w.Description)}</button>`).join(''):'<button type="button" disabled>Нічого не знайшлося</button>')}
+ F.wl=L;sugShow('sugW',L.length?L.map((w,i)=>`<button type="button" data-sw="${i}">${esc(w.Description)}</button>`).join(''):`<button type="button" disabled>${kgNeed().mx&&!q?'Тут немає пунктів, що приймуть посилку '+kgNeed().tot+' кг. Оберіть інше місто або спосіб доставки.':'Нічого не знайшлося'}</button>`)}
 function pickWh(w){F.wh={n:w.Description,r:w.Ref,num:String(w.Number||'')};$('wh').value=w.Description;sugShow('sugW','')}
 function dlChange(){const c=dlv()==='courier';$('whBox').style.display=c?'none':'';$('aBox').style.display=c?'':'none';$('whLbl').textContent=dlv()==='pm'?'Поштомат':'Відділення';
  if(F.wh&&((dlv()==='pm')!==/^Поштомат/i.test(F.wh.n))){F.wh=null;$('wh').value=''}}
