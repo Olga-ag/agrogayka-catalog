@@ -239,7 +239,7 @@ function sendOrder(){
  const v=k=>$(k).value.trim(),dl=dlv();
  const f={fio:v('fio'),tel:v('tel'),dl,pay:$('pay2').checked?'fop':'cod',cmt:v('cmt')};
  if(sum()<MIN){say('Мінімальне замовлення '+MIN+' ₴. Додайте товарів ще на '+(MIN-sum())+' ₴.');return}
- if(f.fio.split(/\s+/).filter(w=>w.length>1).length<2){say("Впишіть прізвище та ім'я одержувача, як у паспорті: так Нова Пошта видасть посилку.");$('fio').focus();return}
+ if(f.fio.split(/\s+/).filter(w=>w.length>1).length<2){say("Впишіть, будь ласка, прізвище та ім'я, наприклад Іваненко Петро.");$('fio').focus();return}
  {const n=telNorm(f.tel);const m=telMsg(n);if(m){say(m);telShow();$('tel').focus();return}f.tel='380'+n.d}
  autoPick();
  if(F.city){f.city=F.city.n;f.cr=F.city.r}else if(F.fail&&v('town')){f.city=v('town')}else{say('Оберіть населений пункт зі списку підказок.');$('town').focus();return}
