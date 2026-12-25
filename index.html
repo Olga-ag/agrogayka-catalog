@@ -107,7 +107,7 @@ const SPR='<svg viewBox="0 0 48 48" width="1em" height="1em" style="vertical-ali
 const ico=g=>{g=g.toLowerCase();return /карто|картопл/.test(g)?'🥔':/косил|кошар|косар|нож|косарк/.test(g)?'🌾':/опрыск|оприск|обприск|насос|фильтр|фільтр|фитинг|маномет/.test(g)?'💧':/борон|диск|каток|котк/.test(g)?'⚙️':/плуг/.test(g)?'🚜':/культив|окуч|рыхл|підгорт|розпушув/.test(g)?'🌱':/кардан/.test(g)?'🔩':/удобр|разбрас|розкид|добрив/.test(g)?SPR:/грабл|ворушил/.test(g)?'🧹':/сеял|сіял|сівал/.test(g)?'🌻':/фрез/.test(g)?'🌀':/бур/.test(g)?'🕳️':/трактор/.test(g)?'🚜':/шпагат/.test(g)?'🧶':/камер/.test(g)?'⭕':'🔧'};
 const grp={};items.forEach(t=>{(grp[t.g]=grp[t.g]||[]).push(t)});
 const groups=Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length);
-const cart={},seen=[],DET={};const MIN=Math.max(0,parseInt(new URLSearchParams(location.search).get('min')||'0',10)||0);   // мінімальна сума з налаштувань бота (бот дописує ?min= до адреси); бот теж перевіряєlet view={v:'home'},hist=[];
+const cart={},seen=[],DET={};const MIN=Math.max(0,parseInt(new URLSearchParams(location.search).get('min')||'0',10)||0);/* мінімальна сума з налаштувань бота (бот дописує ?min= до адреси); бот теж перевіряє */let view={v:'home'},hist=[];
 const $=id=>document.getElementById(id);
 const pic=t=>t.img?`<img loading="lazy" alt="" src="${esc(t.img)}">`:ico(t.g);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
