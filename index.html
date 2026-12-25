@@ -131,7 +131,7 @@ function render(){
  }else if(view.v==='q'){
   const tk=norm(view.q).split(' ').filter(x=>x.length>1).map(x=>x.length>5?x.slice(0,-2):x);
   const L=tk.length?items.filter(t=>tk.every(k=>t.nq.includes(k))).sort((a,b)=>b.s-a.s):[];
-  h=top+search+`<button class="back" data-back="1">← Назад</button><h2>Знайдено: ${L.length}</h2>`+(L.length?`<div class="cards">${L.slice(0,40).map(card).join('')}</div>`:`<div class="empty">Нічого не знайшлося. Спробуйте одне слово або напишіть Ользі в чаті.</div>`);
+  h=top+search+`<button class="back" data-back="1">← Назад</button><h2>Знайдено: ${L.length}</h2>`+(L.length?`<div class="cards">${L.slice(0,40).map(card).join('')}</div>`:`<div class="empty">Нічого не знайшлося. Спробуйте одне слово або напишіть менеджеру в чаті.</div>`);
  }else if(view.v==='det'){
   const t=items[view.id];if(!seen.includes(t.i))seen.unshift(t.i);
   const tab=view.tab||'o';
