@@ -31,12 +31,12 @@ h2 a{font-size:14px;color:var(--g);font-weight:500;cursor:pointer;text-decoratio
 .grp{background:var(--card);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer;border:1px solid var(--line);text-align:left;color:var(--ink);font:inherit}
 .grp i{font-style:normal;font-size:26px;width:44px;height:44px;border-radius:12px;background:var(--g2);display:grid;place-items:center;flex:none}
 .grp b{font-size:13px;font-weight:500;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.grp small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.grp i img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff}.chip img,#nav span img{width:20px;height:20px;object-fit:contain;border-radius:5px;background:#fff;vertical-align:-5px}.grp small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .row{display:flex;overflow-x:auto;gap:10px;padding:0 14px 4px;scroll-snap-type:x mandatory}
 .row .card{flex:0 0 calc(50% - 5px);scroll-snap-align:start}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px}
 .card{background:var(--card);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);cursor:pointer}
-.ph{aspect-ratio:1;max-height:220px;margin:0 auto;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:44px;position:relative}
+.ph{aspect-ratio:1;width:100%;max-height:220px;overflow:hidden;margin:0 auto;border-radius:12px;background:var(--g2);display:grid;place-items:center;font-size:44px;position:relative}
 .ph em{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:10px;color:var(--mut);background:var(--card);border-radius:6px;padding:1px 5px}
 .nm{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:49px}
 .st{font-size:11px;color:var(--mut)}.st.ok{color:light-dark(#1f7a33,#7fcf73)}
@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
 .x{width:32px;height:32px;border-radius:50%;border:0;background:light-dark(#fde3df,#3a1d19);color:#d93b2b;cursor:pointer;flex:none;align-self:flex-start}
 .empty{text-align:center;color:var(--mut);padding:30px 20px}
 .wrap{padding:0;display:block}.phone{max-width:none;width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}.scr{top:0}
-body{background:var(--bg)}.ph img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff}
+body{background:var(--bg)}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff}@supports not (aspect-ratio:1/1){.card .ph{height:160px}.ln .ph{height:56px}.det .ph{height:260px}}
 .load{padding:60px 20px;text-align:center;color:var(--mut)}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script></head><body>
 <div class="wrap">
@@ -119,14 +119,20 @@ items.forEach(t=>t.nq=norm(t.q));
 const stTxt=s=>s===2?'<span class="st ok">✅ Є в наявності</span>':s===1?'<span class="st">🚚 Під замовлення</span>':'<span class="st">❌ Немає</span>';
 function qtyCtl(t){const q=cart[t.i]||0;return q?`<span class="qty"><button data-m="${t.i}" aria-label="Менше">−</button>${q}<button data-a="${t.i}" aria-label="Більше">+</button></span>`:(t.s&&t.p?`<button class="add" data-a="${t.i}" aria-label="Додати в кошик">+</button>`:'')}
 function card(t){return `<div class="card" data-o="${t.i}"><div class="ph">${pic(t)}</div>${stTxt(t.s)}<div class="nm">${esc(t.n)}</div><div class="pr"><b>${money(t.p)}</b>${qtyCtl(t)}</div></div>`}
-function grpTile(g){return `<button class="grp" data-g="${esc(g)}"><i>${ico(g)}</i><span><b>${esc(g)}</b><small>${grp[g].length} товарів</small></span></button>`}
+/* 25.12: якщо значок групи повторюється в кількох групах (картопля, плуги…), показуємо фото товару з цієї групи */
+const icoCnt={};groups.forEach(g=>{const k=ico(g);icoCnt[k]=(icoCnt[k]||0)+1});
+function grpPic(g){const L=grp[g].filter(t=>t.img);if(!L.length)return '';
+ const lg=g.toLowerCase(),key=/саджал/.test(lg)?/саджал/:/копал|копач/.test(lg)?/копал|копач/:null;
+ const pick=(key&&!/запчаст/.test(lg)&&L.find(t=>key.test(t.n.toLowerCase())))||L.find(t=>t.s===2)||L[0];return pick.img}
+function grpIco(g){const k=ico(g);if(icoCnt[k]>1){const im=grpPic(g);if(im)return `<img loading="lazy" alt="" src="${esc(im)}">`}return k}
+function grpTile(g){return `<button class="grp" data-g="${esc(g)}"><i>${grpIco(g)}</i><span><b>${esc(g)}</b><small>${grp[g].length} товарів</small></span></button>`}
 function render(){
  const s=$('scr');let h='';
  const top=`<div class="top"><button class="ib" id="menu" aria-label="Групи">☰</button><div class="brand"><img src="logo.svg" alt="АгроГайка"><span>сільгосптехніка та запчастини</span></div><button class="ib" id="cartb" aria-label="Кошик">🛒${cnt()?`<span class="badge">${cnt()}</span>`:''}</button></div>`;
  const search=`<label class="search"><span>🔍</span><input id="q" placeholder="Пошук товару…" value="${esc(view.q||'')}" autocomplete="off"></label>`;
  if(view.v==='home'){
   const hits=items.filter(t=>t.s===2&&t.p>0&&t.img).slice(0,12);
-  h=top+search+`<div class="chips">${groups.slice(0,8).map(g=>`<button class="chip" data-g="${esc(g)}">${ico(g)} ${esc(g.replace(/^(Запчасти (к|для)|Запчастини (до|для)) /,''))}</button>`).join('')}</div>`+
+  h=top+search+`<div class="chips">${groups.slice(0,8).map(g=>`<button class="chip" data-g="${esc(g)}">${grpIco(g)} ${esc(g.replace(/^(Запчасти (к|для)|Запчастини (до|для)) /,''))}</button>`).join('')}</div>`+
   `<h2>✅ Є в наявності <a data-all="1">Усі групи</a></h2><div class="row">${hits.map(card).join('')}</div>`+
   `<h2>📂 Каталог</h2><div class="groups">${groups.slice(0,10).map(grpTile).join('')}</div><h2><a data-all="1">Показати всі ${groups.length} груп</a></h2>`;
  }else if(view.v==='all'){
@@ -332,7 +338,7 @@ document.addEventListener('click',e=>{
 try{const P=new URLSearchParams(location.search),cs=P.get('cart');if(cs){const byId={};items.forEach(t=>byId[t.id]=t.i);
  cs.split(',').slice(0,50).forEach(x=>{const p=x.split('.'),i=byId[p[0]],t=items[i];if(t&&t.p&&t.s)cart[i]=Math.max(1,Math.min(999,parseInt(p[1],10)||1))});
  if(cnt()){hist=[{v:'home'},{v:'cart'}];view=sum()>=MIN?{v:'form'}:{v:'cart'};if(view.v==='cart')hist=[{v:'home'}]}}}catch(e){}  /* кошик із чату бота: ?cart=id.к-сть,… (лише ID товарів, без даних клієнта) */
-$('nav').innerHTML='<h2 style="margin:6px 4px 10px">📂 Групи товарів</h2>'+groups.map(g=>`<button data-g="${esc(g)}"><span>${ico(g)}</span><span>${esc(g)} · ${grp[g].length}</span></button>`).join('');
+$('nav').innerHTML='<h2 style="margin:6px 4px 10px">📂 Групи товарів</h2>'+groups.map(g=>`<button data-g="${esc(g)}"><span>${grpIco(g)}</span><span>${esc(g)} · ${grp[g].length}</span></button>`).join('');
 render();
 }
 </script>
