@@ -99,7 +99,8 @@ if(tg){tg.ready();tg.expand();document.documentElement.style.colorScheme=tg.colo
 fetch(CAT_URL).then(r=>r.json()).then(j=>start(j.i||[])).catch(()=>{document.getElementById('scr').innerHTML='<div class="load">Не вдалося завантажити каталог. Закрийте й відкрийте ще раз.</div>'});
 function start(D){
 const items=D.map((r,i)=>({i,n:r[0],p:r[1]>0?r[1]:0,s:r[2],g:r[3]||'Інше',sku:r[4],m:r[5],img:r[6]||'',id:String(r[7]),q:(r[0]+' '+r[4]+' '+r[3]).toLowerCase()}));
-const ico=g=>{g=g.toLowerCase();return /карто/.test(g)?'🥔':/косил|кошар|косар|нож/.test(g)?'🌾':/опрыск|оприск|насос|фильтр|фільтр|фитинг|маномет/.test(g)?'💧':/борон|диск|каток|котк/.test(g)?'⚙️':/плуг/.test(g)?'🚜':/культив|окуч|рыхл/.test(g)?'🌱':/кардан/.test(g)?'🔩':/удобр|разбрас/.test(g)?'🧂':/грабл/.test(g)?'🧹':/сеял/.test(g)?'🌻':/фрез/.test(g)?'🌀':/бур/.test(g)?'🕳️':/трактор/.test(g)?'🚜':/шпагат/.test(g)?'🧶':/камер/.test(g)?'⭕':'🔧'};
+const SPR='<svg viewBox="0 0 48 48" width="1em" height="1em" style="vertical-align:-0.15em" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#9aa3ad"/><circle cx="24" cy="24" r="17" fill="#c9cfd6"/><g stroke="#e0a400" stroke-width="4" stroke-linecap="round" fill="none"><path d="M24 24 L24 9"/><path d="M24 24 L37 31.5"/><path d="M24 24 L11 31.5"/></g><circle cx="24" cy="24" r="4" fill="#5c6670"/><g fill="#6b8f3a"><circle cx="41" cy="12" r="2.2"/><circle cx="45" cy="20" r="1.8"/><circle cx="7" cy="12" r="2.2"/><circle cx="3" cy="20" r="1.8"/></g></svg>';
+const ico=g=>{g=g.toLowerCase();return /карто|картопл/.test(g)?'🥔':/косил|кошар|косар|нож|косарк/.test(g)?'🌾':/опрыск|оприск|обприск|насос|фильтр|фільтр|фитинг|маномет/.test(g)?'💧':/борон|диск|каток|котк/.test(g)?'⚙️':/плуг/.test(g)?'🚜':/культив|окуч|рыхл|підгорт|розпушув/.test(g)?'🌱':/кардан/.test(g)?'🔩':/удобр|разбрас|розкид|добрив/.test(g)?SPR:/грабл|ворушил/.test(g)?'🧹':/сеял|сіял|сівал/.test(g)?'🌻':/фрез/.test(g)?'🌀':/бур/.test(g)?'🕳️':/трактор/.test(g)?'🚜':/шпагат/.test(g)?'🧶':/камер/.test(g)?'⭕':'🔧'};
 const grp={};items.forEach(t=>{(grp[t.g]=grp[t.g]||[]).push(t)});
 const groups=Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length);
 const cart={},seen=[];let view={v:'home'},hist=[];
@@ -119,7 +120,7 @@ function render(){
  const search=`<label class="search"><span>🔍</span><input id="q" placeholder="Пошук запчастини…" value="${esc(view.q||'')}" autocomplete="off"></label>`;
  if(view.v==='home'){
   const hits=items.filter(t=>t.s===2&&t.p>0&&t.img).slice(0,12);
-  h=top+search+`<div class="chips">${groups.slice(0,8).map(g=>`<button class="chip" data-g="${esc(g)}">${ico(g)} ${esc(g.replace(/^Запчасти (к|для) /,''))}</button>`).join('')}</div>`+
+  h=top+search+`<div class="chips">${groups.slice(0,8).map(g=>`<button class="chip" data-g="${esc(g)}">${ico(g)} ${esc(g.replace(/^(Запчасти (к|для)|Запчастини (до|для)) /,''))}</button>`).join('')}</div>`+
   `<h2>✅ Є в наявності <a data-all="1">Усі групи</a></h2><div class="row">${hits.map(card).join('')}</div>`+
   `<h2>📂 Каталог</h2><div class="groups">${groups.slice(0,10).map(grpTile).join('')}</div><h2><a data-all="1">Показати всі ${groups.length} груп</a></h2>`;
  }else if(view.v==='all'){
@@ -139,12 +140,12 @@ function render(){
   <div class="det"><div class="ph">${pic(t)}</div><div class="dots"><i></i><i></i><i></i></div><h3>${esc(t.n)}</h3>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${stTxt(t.s)}<span class="kv">Код товару: ${esc(t.sku||'—')}</span></div>
   <div class="tabs"><button data-tab="o" class="${tab==='o'?'on':''}">Опис</button><button data-tab="c" class="${tab==='c'?'on':''}">Характеристики</button><button data-tab="a" class="${tab==='a'?'on':''}">Схожі</button></div>
-  ${tab==='o'?`<p class="kv">Опис і характеристики є на сайті <a href="https://agrogayka.com.ua" target="_blank">agrogayka.com.ua</a>. Питання про сумісність можна поставити Ользі в чаті бота.</p>`:tab==='c'?`<table class="spec"><tr><td>Група</td><td>${esc(t.g)}</td></tr><tr><td>Код товару</td><td>${esc(t.sku||'—')}</td></tr><tr><td>Наявність</td><td>${t.s===2?'Є в наявності':t.s===1?'Під замовлення':'Немає'}</td></tr></table>`:`<div class="cards" style="padding:0">${sameG.map(card).join('')}</div>`}
+  ${tab==='o'?`<p class="kv">Опис і характеристики є на сайті <a href="https://agrogayka.com.ua" target="_blank">agrogayka.com.ua</a>. Питання про сумісність можна поставити менеджеру в чаті бота.</p>`:tab==='c'?`<table class="spec"><tr><td>Група</td><td>${esc(t.g)}</td></tr><tr><td>Код товару</td><td>${esc(t.sku||'—')}</td></tr><tr><td>Наявність</td><td>${t.s===2?'Є в наявності':t.s===1?'Під замовлення':'Немає'}</td></tr></table>`:`<div class="cards" style="padding:0">${sameG.map(card).join('')}</div>`}
   ${seen.length>1?`<h2 style="margin-left:0">👀 Переглянуті товари</h2><div class="row" style="padding:0">${seen.filter(i=>i!==t.i).slice(0,6).map(i=>card(items[i])).join('')}</div>`:''}
   <div style="height:150px"></div></div>`;
  }else if(view.v==='form'){
   h=`<button class="back" data-back="1">← До кошика</button><h2>📦 Дані для доставки</h2><form class="form" id="f">
-  <label>Прізвище та ім'я одержувача<input id="fio" required autocomplete="name" placeholder="Як у паспорті"></label>
+  <label>Прізвище та ім'я одержувача<input id="fio" required autocomplete="name" placeholder="Наприклад, Іваненко Петро"></label>
   <label>Телефон<input id="tel" type="tel" required autocomplete="tel" placeholder="+380"></label>
   <label>Область<select id="obl">${['Вінницька','Волинська','Дніпропетровська','Житомирська','Закарпатська','Івано-Франківська','Київська','Кіровоградська','Львівська','Миколаївська','Одеська','Полтавська','Рівненська','Сумська','Тернопільська','Харківська','Хмельницька','Черкаська','Чернівецька','Чернігівська'].map(o=>`<option${o==='Львівська'?' selected':''}>${o}</option>`).join('')}</select></label>
   <label>Місто або село<input id="town" required placeholder="Напр. Сокаль"></label>
@@ -157,12 +158,12 @@ function render(){
   const L=Object.keys(cart).map(i=>items[i]);
   h=top+`<button class="back" data-back="1">← Назад</button><h2>🛒 Кошик</h2>`+(L.length?L.map(t=>`<div class="ln"><div class="ph">${pic(t)}</div><div><p>${esc(t.n)}</p><b>${money(t.p*cart[t.i])}</b><div style="margin-top:6px">${qtyCtl(t)}</div></div><button class="x" data-del="${t.i}" aria-label="Видалити">✕</button></div>`).join('')+`<div class="tot"><span>Разом</span><b>${money(sum())}</b></div>`:`<div class="empty">Кошик порожній</div>`);
  }else if(view.v==='done'){
-  h=`<div class="empty" style="padding-top:60px"><div style="font-size:60px">✅</div><h3>Дякуємо, замовлення прийнято!</h3><p>Ольга перевірить наявність і напише в чаті. Номер ТТН бот надішле, щойно посилку відправимо.</p><button class="chip on" data-home="1">Повернутися в каталог</button></div>`;
+  h=`<div class="empty" style="padding-top:60px"><div style="font-size:60px">✅</div><h3>Дякуємо, замовлення прийнято!</h3><p>Менеджер перевірить наявність і напише в чаті. Номер ТТН бот надішле, щойно посилку відправимо.</p><button class="chip on" data-home="1">Повернутися в каталог</button></div>`;
  }
  s.innerHTML=h;if(view.v==='form')fillForm();
  const m=$('main');m.className='main';
  if(view.v==='det'){const t=items[view.id];const q=cart[t.i]||0;s.insertAdjacentHTML('beforeend','');
-   const bar=document.createElement('div');bar.className='buy';bar.innerHTML=t.p?`<b>${money(t.p)}</b><span class="stp"><button data-m="${t.i}" aria-label="Менше">−</button><span>${q}</span><button data-a="${t.i}" aria-label="Більше">+</button></span><button class="go" data-buy="${t.i}">${q?'🛒 До кошика':'Купити'}</button>`:`<b>${money(0)}</b><span></span><button class="go" data-askp="${t.id}">💬 Запитати ціну в Ольги</button>`;s.appendChild(bar);bar.style.position='sticky';bar.style.marginTop='-140px';}
+   const bar=document.createElement('div');bar.className='buy';bar.innerHTML=t.p?`<b>${money(t.p)}</b><span class="stp"><button data-m="${t.i}" aria-label="Менше">−</button><span>${q}</span><button data-a="${t.i}" aria-label="Більше">+</button></span><button class="go" data-buy="${t.i}">${q?'🛒 До кошика':'Купити'}</button>`:`<b>${money(0)}</b><span></span><button class="go" data-askp="${t.id}">💬 Запитати ціну в менеджера</button>`;s.appendChild(bar);bar.style.position='sticky';bar.style.marginTop='-140px';}
  else if(view.v==='cart'&&cnt()){m.textContent='Оформити замовлення · '+sum().toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴';m.className='main show';m.onclick=()=>go({v:'form'})}
  else if(view.v==='form'){m.textContent='✅ Підтвердити замовлення';m.className='main show';m.onclick=()=>{const f=$('f');if(!f.reportValidity())return;sendOrder()}}
  else if(cnt()&&view.v!=='done'){m.textContent='🛒 Кошик · '+cnt()+' шт · '+sum().toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴';m.className='main show';m.onclick=()=>go({v:'cart'})}
