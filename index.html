@@ -76,7 +76,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
 .ask{font-size:13px;color:light-dark(#9a6b00,#f2c230)}
 .form{padding:0 14px;display:grid;gap:10px}.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .form input,.form select,.form textarea{font:16px Rubik,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
-.seg{display:flex;gap:8px}.seg label{flex:1;display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--ink);font-size:14px}
+.seg{display:flex;gap:8px}.seg label{flex:1;display:flex;gap:8px;align-items:center;justify-content:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--ink);font-size:14px;line-height:1.2;text-align:left;cursor:pointer}
+.form .seg input{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:var(--g)}
+.fld{position:relative}.sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:260px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none}.sug.show{display:block}.sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:14px/1.3 Rubik,sans-serif;padding:10px 12px;cursor:pointer}.sug button:last-child{border-bottom:0}.sug small{display:block;color:var(--mut);font-size:12px}.hint{font-size:12px;color:var(--mut)}.hint.bad{color:#d93b2b}
+.desc{white-space:pre-line;font-size:14px;line-height:1.5;margin:4px 0 8px}
 .x{width:32px;height:32px;border-radius:50%;border:0;background:light-dark(#fde3df,#3a1d19);color:#d93b2b;cursor:pointer;flex:none;align-self:flex-start}
 .empty{text-align:center;color:var(--mut);padding:30px 20px}
 .wrap{padding:0;display:block}.phone{max-width:none;width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}.scr{top:0}
@@ -103,7 +106,7 @@ const SPR='<svg viewBox="0 0 48 48" width="1em" height="1em" style="vertical-ali
 const ico=g=>{g=g.toLowerCase();return /карто|картопл/.test(g)?'🥔':/косил|кошар|косар|нож|косарк/.test(g)?'🌾':/опрыск|оприск|обприск|насос|фильтр|фільтр|фитинг|маномет/.test(g)?'💧':/борон|диск|каток|котк/.test(g)?'⚙️':/плуг/.test(g)?'🚜':/культив|окуч|рыхл|підгорт|розпушув/.test(g)?'🌱':/кардан/.test(g)?'🔩':/удобр|разбрас|розкид|добрив/.test(g)?SPR:/грабл|ворушил/.test(g)?'🧹':/сеял|сіял|сівал/.test(g)?'🌻':/фрез/.test(g)?'🌀':/бур/.test(g)?'🕳️':/трактор/.test(g)?'🚜':/шпагат/.test(g)?'🧶':/камер/.test(g)?'⭕':'🔧'};
 const grp={};items.forEach(t=>{(grp[t.g]=grp[t.g]||[]).push(t)});
 const groups=Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length);
-const cart={},seen=[];let view={v:'home'},hist=[];
+const cart={},seen=[],DET={};let view={v:'home'},hist=[];
 const $=id=>document.getElementById(id);
 const pic=t=>t.img?`<img loading="lazy" alt="" src="${esc(t.img)}">`:ico(t.g);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -140,18 +143,19 @@ function render(){
   <div class="det"><div class="ph">${pic(t)}</div><div class="dots"><i></i><i></i><i></i></div><h3>${esc(t.n)}</h3>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${stTxt(t.s)}<span class="kv">Код товару: ${esc(t.sku||'—')}</span></div>
   <div class="tabs"><button data-tab="o" class="${tab==='o'?'on':''}">Опис</button><button data-tab="c" class="${tab==='c'?'on':''}">Характеристики</button><button data-tab="a" class="${tab==='a'?'on':''}">Схожі</button></div>
-  ${tab==='o'?`<p class="kv">Опис і характеристики є на сайті <a href="https://agrogayka.com.ua" target="_blank">agrogayka.com.ua</a>. Питання про сумісність можна поставити менеджеру в чаті бота.</p>`:tab==='c'?`<table class="spec"><tr><td>Група</td><td>${esc(t.g)}</td></tr><tr><td>Код товару</td><td>${esc(t.sku||'—')}</td></tr><tr><td>Наявність</td><td>${t.s===2?'Є в наявності':t.s===1?'Під замовлення':'Немає'}</td></tr></table>`:`<div class="cards" style="padding:0">${sameG.map(card).join('')}</div>`}
+  <div id="tabBody">${tabBody(t,tab)}</div>
   ${seen.length>1?`<h2 style="margin-left:0">👀 Переглянуті товари</h2><div class="row" style="padding:0">${seen.filter(i=>i!==t.i).slice(0,6).map(i=>card(items[i])).join('')}</div>`:''}
   <div style="height:150px"></div></div>`;
  }else if(view.v==='form'){
   h=`<button class="back" data-back="1">← До кошика</button><h2>📦 Дані для доставки</h2><form class="form" id="f">
   <label>Прізвище та ім'я одержувача<input id="fio" required autocomplete="name" placeholder="Наприклад, Іваненко Петро"></label>
   <label>Телефон<input id="tel" type="tel" required autocomplete="tel" placeholder="+380"></label>
-  <label>Область<select id="obl">${['Вінницька','Волинська','Дніпропетровська','Житомирська','Закарпатська','Івано-Франківська','Київська','Кіровоградська','Львівська','Миколаївська','Одеська','Полтавська','Рівненська','Сумська','Тернопільська','Харківська','Хмельницька','Черкаська','Чернівецька','Чернігівська'].map(o=>`<option${o==='Львівська'?' selected':''}>${o}</option>`).join('')}</select></label>
-  <label>Місто або село<input id="town" required placeholder="Напр. Сокаль"></label>
-  <div class="seg"><label><input type="radio" name="dl" id="dl1" checked> Відділення НП</label><label><input type="radio" name="dl" id="dl2"> Кур'єр НП</label></div>
-  <label>Номер відділення або адреса<input id="wh" required placeholder="Відділення №1"></label>
-  <div class="seg"><label><input type="radio" name="pay" id="pay1" checked> Оплата при отриманні</label><label><input type="radio" name="pay" id="pay2"> На рахунок ФОП</label></div>
+  <label class="fld">Населений пункт<input id="town" autocomplete="off" placeholder="Почніть вводити: Сокаль"><span class="sug" id="sugC"></span></label>
+  <div class="seg"><label><input type="radio" name="dl" id="dl1" checked>Відділення</label><label><input type="radio" name="dl" id="dl2">Поштомат</label><label><input type="radio" name="dl" id="dl3">Кур'єр</label></div>
+  <label class="fld" id="whBox"><span id="whLbl">Відділення</span><input id="wh" autocomplete="off" placeholder="Номер або вулиця"><span class="sug" id="sugW"></span></label>
+  <label id="aBox" style="display:none">Адреса для кур'єра<input id="addr" autocomplete="street-address" placeholder="Вулиця, будинок, квартира"></label>
+  <p class="hint" id="npHint">Місто й відділення обирайте з підказок Нової Пошти.</p>
+  <div class="seg"><label><input type="radio" name="pay" id="pay1" checked>Оплата при отриманні</label><label><input type="radio" name="pay" id="pay2">На рахунок ФОП</label></div>
   <label>Коментар (необов'язково)<textarea id="cmt" rows="2" placeholder="Модель техніки, зручний час"></textarea></label>
   <p class="kv">Разом: <b>${money(sum())}</b> + доставка за тарифом Нової Пошти.</p></form>`;
  }else if(view.v==='cart'){
@@ -165,22 +169,78 @@ function render(){
  if(view.v==='det'){const t=items[view.id];const q=cart[t.i]||0;s.insertAdjacentHTML('beforeend','');
    const bar=document.createElement('div');bar.className='buy';bar.innerHTML=t.p?`<b>${money(t.p)}</b><span class="stp"><button data-m="${t.i}" aria-label="Менше">−</button><span>${q}</span><button data-a="${t.i}" aria-label="Більше">+</button></span><button class="go" data-buy="${t.i}">${q?'🛒 До кошика':'Купити'}</button>`:`<b>${money(0)}</b><span></span><button class="go" data-askp="${t.id}">💬 Запитати ціну в менеджера</button>`;s.appendChild(bar);bar.style.position='sticky';bar.style.marginTop='-140px';}
  else if(view.v==='cart'&&cnt()){m.textContent='Оформити замовлення · '+sum().toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴';m.className='main show';m.onclick=()=>go({v:'form'})}
- else if(view.v==='form'){m.textContent='✅ Підтвердити замовлення';m.className='main show';m.onclick=()=>{const f=$('f');if(!f.reportValidity())return;sendOrder()}}
+ else if(view.v==='form'){m.textContent='✅ Підтвердити замовлення';m.className='main show';m.onclick=sendOrder}
  else if(cnt()&&view.v!=='done'){m.textContent='🛒 Кошик · '+cnt()+' шт · '+sum().toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴';m.className='main show';m.onclick=()=>go({v:'cart'})}
  const q=$('q');if(q){q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(()=>{const v=q.value.trim();if(v.length>1){const pos=q.selectionStart;view.v==='q'?(view.q=v,render()):go({v:'q',q:v});const n=$('q');n.focus();n.setSelectionRange(pos,pos)}},350)}}
 }
-const FK=['fio','tel','obl','town','wh','cmt'];
-function sendOrder(){const f={};FK.forEach(k=>f[k]=$(k).value.trim());f.dl=$('dl2').checked?'courier':'np';f.pay=$('pay2').checked?'fop':'cod';
- try{localStorage.setItem('agForm',JSON.stringify({fio:f.fio,tel:f.tel,obl:f.obl,town:f.town,wh:f.wh,dl:f.dl,pay:f.pay}))}catch(e){}
- const c=Object.keys(cart).map(i=>[items[i].id,cart[i]]);
- if(!tg||!tg.initData){alert('Відкрийте каталог кнопкою «🛍 Каталог» у боті АгроГайки.');return}
- tg.sendData(JSON.stringify({v:1,c,f}).slice(0,4096))}
-function alertBox(id){if(!tg||!tg.initData){alert('Відкрийте каталог кнопкою у боті АгроГайки.');return}tg.sendData(JSON.stringify({v:1,ask:id}))}
-function fillForm(){try{const s=JSON.parse(localStorage.getItem('agForm')||'{}');['fio','tel','obl','town','wh'].forEach(k=>{if(s[k])$(k).value=s[k]});if(s.dl==='courier')$('dl2').checked=true;if(s.pay==='fop')$('pay2').checked=true}catch(e){}}
+function tabBody(t,tab){
+ if(tab==='a'){const sameG=grp[t.g].filter(x=>x.i!==t.i).slice(0,4);return `<div class="cards" style="padding:0">${sameG.map(card).join('')}</div>`}
+ const d=DET[t.id];loadDet(t);
+ if(!d||d.wait)return '<p class="kv">Завантажую…</p>';
+ if(tab==='o')return d.o?`<div class="desc">${esc(d.o)}</div><p class="kv">Питання про сумісність можна поставити менеджеру в чаті бота.</p>`:'<p class="kv">Опису поки немає. Про розміри й сумісність запитайте менеджера в чаті бота.</p>';
+ const rows=(Array.isArray(d.c)?d.c:[]).filter(r=>r&&r[0]&&r[1]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+ return `<table class="spec">${rows}<tr><td>Група</td><td>${esc(t.g)}</td></tr><tr><td>Код товару</td><td>${esc(t.sku||'—')}</td></tr><tr><td>Наявність</td><td>${t.s===2?'Є в наявності':t.s===1?'Під замовлення':'Немає'}</td></tr></table>`}
+function loadDet(t){if(DET[t.id])return;DET[t.id]={wait:1};
+ const done=j=>{DET[t.id]={o:String(j&&j.o||''),c:Array.isArray(j&&j.c)?j.c:[]};const b=$('tabBody');if(b&&view.v==='det'&&items[view.id]===t)b.innerHTML=tabBody(t,view.tab||'o')};
+ fetch(CAT_URL+'?d='+encodeURIComponent(t.id)).then(r=>r.json()).then(done).catch(()=>done(null))}
+/* ── Нова Пошта: населені пункти й відділення з довідника НП (публічні методи, без ключа) ── */
+const NP_URL='https://api.novaposhta.ua/v2.0/json/';
+const np=(m,c,p)=>fetch(NP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apiKey:'',modelName:m,calledMethod:c,methodProperties:p})}).then(r=>r.json()).then(j=>{if(!j||!j.success)throw new Error('np');return j.data||[]});
+const F={city:null,wh:null,whs:null,cities:[],fail:false};
+const dlv=()=>$('dl3').checked?'courier':$('dl2').checked?'pm':'np';
+function sugShow(id,html){const b=$(id);if(!b)return;b.innerHTML=html;b.classList.toggle('show',!!html)}
+function npFail(){F.fail=true;sugShow('sugC','');sugShow('sugW','');const h=$('npHint');if(h){h.className='hint bad';h.textContent='Довідник Нової Пошти зараз не відповідає. Впишіть місто й відділення вручну, менеджер перевірить.'}}
+function onCity(){F.city=null;F.wh=null;F.whs=null;$('wh').value='';const v=$('town').value.trim();clearTimeout(F.tc);
+ if(F.fail||v.length<2){sugShow('sugC','');return}
+ F.tc=setTimeout(()=>np('Address','searchSettlements',{CityName:v,Limit:'20',Page:'1'}).then(d=>{if($('town').value.trim()!==v)return;
+  F.cities=((d[0]&&d[0].Addresses)||[]).filter(a=>+a.Warehouses>0||dlv()==='courier');
+  sugShow('sugC',F.cities.length?F.cities.map((a,i)=>`<button type="button" data-sc="${i}">${esc(a.MainDescription)}<small>${esc(a.Present)}</small></button>`).join(''):'<button type="button" disabled>Не знайшлося. Перевірте назву.</button>')}).catch(npFail),300)}
+function pickCity(a){F.city={n:a.Present,r:a.Ref};$('town').value=a.Present;sugShow('sugC','');F.wh=null;$('wh').value='';loadWh()}
+function loadWh(){if(!F.city||F.fail)return;const r=F.city.r;F.whs=null;
+ np('Address','getWarehouses',{SettlementRef:r,Limit:'500',Page:'1',Language:'UA'}).then(d=>{if(F.city&&F.city.r===r){F.whs=d;if(document.activeElement===$('wh'))onWh()}}).catch(npFail)}
+function whList(){const pm=dlv()==='pm';return (F.whs||[]).filter(w=>pm?/postomat/i.test(w.CategoryOfWarehouse):!/postomat/i.test(w.CategoryOfWarehouse))}
+function onWh(){F.wh=null;if(F.fail)return;if(!F.city){sugShow('sugW','<button type="button" disabled>Спершу оберіть населений пункт зі списку</button>');return}
+ if(!F.whs){sugShow('sugW','<button type="button" disabled>Завантажую відділення…</button>');return}
+ const q=norm($('wh').value).trim(),L=whList().filter(w=>!q||norm(w.Description).includes(q)||String(w.Number)===q).slice(0,40);
+ F.wl=L;sugShow('sugW',L.length?L.map((w,i)=>`<button type="button" data-sw="${i}">${esc(w.Description)}</button>`).join(''):'<button type="button" disabled>Нічого не знайшлося</button>')}
+function pickWh(w){F.wh={n:w.Description,r:w.Ref,num:String(w.Number||'')};$('wh').value=w.Description;sugShow('sugW','')}
+function dlChange(){const c=dlv()==='courier';$('whBox').style.display=c?'none':'';$('aBox').style.display=c?'':'none';$('whLbl').textContent=dlv()==='pm'?'Поштомат':'Відділення';
+ if(F.wh&&((dlv()==='pm')!==/^Поштомат/i.test(F.wh.n))){F.wh=null;$('wh').value=''}}
+const inTg=!!(tg&&tg.platform&&tg.platform!=='unknown');
+function say(t){if(tg&&tg.showAlert&&inTg){try{tg.showAlert(t);return}catch(e){}}alert(t)}
+function canSend(){
+ if(!inTg){say('Відкрийте каталог кнопкою «🛍 Каталог» у боті АгроГайки.');return false}
+ if(tg.initDataUnsafe&&tg.initDataUnsafe.query_id){say('Щоб надіслати, відкрийте каталог кнопкою «🛍 Каталог» внизу чату з ботом.');return false}
+ return true}
+function sendJson(o){let s=JSON.stringify(o);const len=x=>new TextEncoder().encode(x).length;
+ if(len(s)>4096&&o.f&&o.f.cmt){o.f.cmt='';s=JSON.stringify(o)}
+ if(len(s)>4096){say('У замовленні забагато різних товарів. Розділіть його на два, будь ласка.');return}
+ try{tg.sendData(s)}catch(e){say('Не вдалося надіслати. Закрийте каталог і відкрийте його ще раз кнопкою «🛍 Каталог».')}}
+function sendOrder(){
+ const v=k=>$(k).value.trim(),dl=dlv();
+ const f={fio:v('fio'),tel:v('tel'),dl,pay:$('pay2').checked?'fop':'cod',cmt:v('cmt')};
+ if(f.fio.length<3){say("Впишіть прізвище та ім'я одержувача.");return}
+ if(f.tel.replace(/\D/g,'').length<10){say('Перевірте номер телефону.');return}
+ if(F.city){f.city=F.city.n;f.cr=F.city.r}else if(F.fail&&v('town')){f.city=v('town')}else{say('Оберіть населений пункт зі списку підказок.');$('town').focus();return}
+ if(dl==='courier'){f.a=v('addr');if(f.a.length<5){say('Впишіть вулицю, будинок і квартиру для кур\'єра.');return}}
+ else if(F.wh){f.w=F.wh.n;f.wr=F.wh.r;f.wn=F.wh.num}else if(F.fail&&v('wh')){f.w=v('wh')}else{say(dl==='pm'?'Оберіть поштомат зі списку.':'Оберіть відділення зі списку.');$('wh').focus();return}
+ try{localStorage.setItem('agForm2',JSON.stringify({fio:f.fio,tel:f.tel,dl,pay:f.pay,city:F.city,wh:F.wh,a:f.a||''}))}catch(e){}
+ if(!canSend())return;
+ sendJson({v:1,c:Object.keys(cart).map(i=>[items[i].id,cart[i]]),f})}
+function alertBox(id){if(!canSend())return;sendJson({v:1,ask:id})}
+function fillForm(){
+ ['town','wh'].forEach(k=>{$(k).oninput=k==='town'?onCity:onWh;$(k).onfocus=k==='wh'?onWh:null});
+ ['dl1','dl2','dl3'].forEach(k=>$(k).onchange=dlChange);
+ try{const s=JSON.parse(localStorage.getItem('agForm2')||'{}');if(s.fio)$('fio').value=s.fio;if(s.tel)$('tel').value=s.tel;if(s.a)$('addr').value=s.a;
+  if(s.dl==='pm')$('dl2').checked=true;if(s.dl==='courier')$('dl3').checked=true;if(s.pay==='fop')$('pay2').checked=true;
+  if(s.city&&s.city.r){F.city=s.city;$('town').value=s.city.n;loadWh();if(s.wh&&s.wh.r){F.wh=s.wh;$('wh').value=s.wh.n}}}catch(e){}
+ dlChange()}
 const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 const sum=()=>Object.keys(cart).reduce((a,i)=>a+items[i].p*cart[i],0);
 function go(v){hist.push(view);view=v;render();$('scr').scrollTop=0}
 document.addEventListener('click',e=>{
+ const sc=e.target.closest('[data-sc],[data-sw]');if(sc){if(sc.dataset.sc!=null)pickCity(F.cities[+sc.dataset.sc]);else pickWh(F.wl[+sc.dataset.sw]);return}
+ if(!e.target.closest('.fld')){sugShow('sugC','');sugShow('sugW','')}
  const b=e.target.closest('[data-tab],[data-del],[data-buy],[data-askp],[data-a],[data-m],[data-g],[data-o],[data-back],[data-all],[data-home],#menu,#cartb,#drawer');if(!b)return;
  if(b.dataset.tab){view.tab=b.dataset.tab;render();return}
  if(b.dataset.del!=null){delete cart[b.dataset.del];render();return}
