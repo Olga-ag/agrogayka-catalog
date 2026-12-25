@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
 .ask{font-size:13px;color:light-dark(#9a6b00,#f2c230)}
 .form{padding:0 14px;display:grid;gap:10px}.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .form input,.form select,.form textarea{font:16px Rubik,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
-.telw{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding-left:12px}.telw b{font:16px Rubik,sans-serif;color:var(--ink);font-weight:400;flex:none}.form .telw input{border:0;border-radius:12px;background:transparent;padding-left:6px}.telh{font-size:12px;color:var(--mut);min-height:14px}.telh.bad{color:light-dark(#c5221f,#ff8a80)}.telh.ok{color:light-dark(#1f7a33,#7fcf73)}
+.telw{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding-left:12px}.telw b{font:16px Rubik,sans-serif;color:var(--ink);font-weight:400;flex:none}.form .telw input{border:0;border-radius:12px;background:transparent;padding-left:6px}.telw select{border:0;background:transparent;font:16px Rubik,sans-serif;color:var(--ink);flex:none;max-width:118px;padding:10px 2px 10px 0;-webkit-appearance:none;appearance:none}.uab{display:none;flex-direction:column;gap:4px}.uab.on{display:flex}.uab .hint{margin:0}.telh{font-size:12px;color:var(--mut);min-height:14px}.telh.bad{color:light-dark(#c5221f,#ff8a80)}.telh.ok{color:light-dark(#1f7a33,#7fcf73)}
 .seg{display:flex;gap:8px}.seg label{flex:1;display:flex;gap:8px;align-items:center;justify-content:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--ink);font-size:14px;line-height:1.2;text-align:left;cursor:pointer}
 .form .seg input{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:var(--g)}
 .fld{position:relative;display:grid;gap:4px}.fld>label{font-size:13px;color:var(--mut)}.sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:260px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none}.sug.show{display:block}.sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:14px/1.3 Rubik,sans-serif;padding:10px 12px;cursor:pointer}.sug button:last-child{border-bottom:0}.sug small{display:block;color:var(--mut);font-size:12px}.hint{font-size:12px;color:var(--mut)}.hint.bad{color:#d93b2b}
@@ -152,7 +152,8 @@ function render(){
  }else if(view.v==='form'){
   h=`<button class="back" data-back="1">← До кошика</button><h2>📦 Дані для доставки</h2><form class="form" id="f">
   <label>Прізвище та ім'я одержувача<input id="fio" required autocomplete="name" placeholder="Наприклад, Іваненко Петро"></label>
-  <label>Телефон одержувача<span class="telw"><b>+380</b><input id="tel" type="tel" inputmode="tel" required autocomplete="tel" placeholder="67 123 45 67" aria-label="Телефон, 9 цифр після +380"></span><span class="telh" id="telH">Можна починати з 0, як звикли: 067…</span></label>
+  <label><span id="telL">Телефон одержувача</span><span class="telw"><select id="cc" aria-label="Код країни"></select><input id="tel" type="tel" inputmode="tel" required autocomplete="tel" placeholder="67 123 45 67" aria-label="Номер телефону"></span><span class="telh" id="telH">Можна починати з 0, як звикли: 067…</span></label>
+  <div class="uab" id="uaBox"><label>Український номер одержувача<span class="telw"><b>+380</b><input id="tel2" type="tel" inputmode="tel" autocomplete="off" placeholder="67 123 45 67" aria-label="Український номер, 9 цифр після +380"></span><span class="telh" id="tel2H"></span></label><p class="hint">Посилку по Україні Нова Пошта оформлює на український номер. Впишіть номер того, хто забиратиме посилку, можна номер рідних. Ваш номер лишимо для зв'язку.</p></div>
   <div class="fld"><label for="town">Населений пункт</label><input id="town" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Почніть вводити: Сокаль"><div class="sug" id="sugC"></div></div>
   <div class="seg"><label><input type="radio" name="dl" id="dl1" checked>Відділення</label><label><input type="radio" name="dl" id="dl2">Поштомат</label><label><input type="radio" name="dl" id="dl3">Кур'єр</label></div>
   <div class="fld" id="whBox"><label for="wh" id="whLbl">Відділення</label><input id="wh" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Номер або вулиця"><div class="sug" id="sugW"></div></div>
@@ -240,12 +241,15 @@ function sendOrder(){
  const f={fio:v('fio'),tel:v('tel'),dl,pay:$('pay2').checked?'fop':'cod',cmt:v('cmt')};
  if(sum()<MIN){say('Мінімальне замовлення '+MIN+' ₴. Додайте товарів ще на '+(MIN-sum())+' ₴.');return}
  if(f.fio.split(/\s+/).filter(w=>w.length>1).length<2){say("Впишіть, будь ласка, прізвище та ім'я, наприклад Іваненко Петро.");$('fio').focus();return}
- {const n=telNorm(f.tel);const m=telMsg(n);if(m){say(m);telShow();$('tel').focus();return}f.tel='380'+n.d}
+ {const c=ccCur();if(c.c==='380'){const n=telNorm(f.tel);const m=telMsg(n);if(m){say(m);telShow(true);$('tel').focus();return}f.tel='380'+n.d}
+  else{const x=intlNorm(c,f.tel);const m=intlMsg(c,x);if(m){say(m);telShow(true);$('tel').focus();return}
+   const n=telNorm(v('tel2'));const m2=telMsg(n);if(m2){say(n.d||n.foreign?m2:'Впишіть український номер того, хто забиратиме посилку на Новій Пошті (можна номер рідних).');tel2Show(true);$('tel2').focus();return}
+   f.ct=x.full;f.cc=x.cc;f.tel='380'+n.d}}
  autoPick();
  if(F.city){f.city=F.city.n;f.cr=F.city.r}else if(F.fail&&v('town')){f.city=v('town')}else{say('Оберіть населений пункт зі списку підказок.');$('town').focus();return}
  if(dl==='courier'){f.a=v('addr');if(f.a.length<5){say('Впишіть вулицю, будинок і квартиру для кур\'єра.');return}}
  else if(F.wh){f.w=F.wh.n;f.wr=F.wh.r;f.wn=F.wh.num}else if(F.fail&&v('wh')){f.w=v('wh')}else{say(dl==='pm'?'Оберіть поштомат зі списку.':'Оберіть відділення зі списку.');$('wh').focus();return}
- try{localStorage.setItem('agForm2',JSON.stringify({fio:f.fio,tel:f.tel,dl,pay:f.pay,city:F.city,wh:F.wh,a:f.a||''}))}catch(e){}
+ try{localStorage.setItem('agForm2',JSON.stringify({fio:f.fio,tel:f.tel,ct:f.ct||'',cc:f.cc||'',dl,pay:f.pay,city:F.city,wh:F.wh,a:f.a||''}))}catch(e){}
  if(!canSend())return;
  sendJson({v:1,c:Object.keys(cart).map(i=>[items[i].id,cart[i]]),f})}
 function alertBox(id){if(!canSend())return;sendJson({v:1,ask:id})}
@@ -256,22 +260,52 @@ function telNorm(raw){const s=String(raw||'').trim();let d=s.replace(/\D/g,'');i
  if(d.startsWith('380'))d=d.slice(3);else if(d.startsWith('80')&&d.length===11)d=d.slice(2);else if(d.startsWith('0'))d=d.slice(1);
  return d.length>9?{d,long:true}:{d}}
 const telFmt=d=>[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9)].filter(Boolean).join(' ');
-function telMsg(n){if(n.foreign)return 'Схоже, це не український номер. Для доставки Новою Поштою потрібен український номер одержувача.';
+function telMsg(n){if(n.foreign)return 'Схоже, це номер іншої країни: оберіть її в списку зліва.';
  if(n.long)return 'Забагато цифр: після +380 має бути 9 цифр, наприклад 67 123 45 67.';
  if(!n.d)return 'Впишіть номер телефону одержувача, наприклад 067 123 45 67.';
  if(n.d.length<9){const k=9-n.d.length;return 'У номері бракує '+k+' '+(k===1?'цифри':'цифр')+'. Перевірте, будь ласка.'}return ''}
-function telShow(full){const el=$('tel'),h=$('telH');if(!el||!h)return;const n=telNorm(el.value);const m=telMsg(n);
+function telShow(full){const el=$('tel'),h=$('telH');if(!el||!h)return;const c=ccCur();
+ if(c.c!=='380'){const x=intlNorm(c,el.value),m=intlMsg(c,x);if(!el.value.trim()){h.className='telh';h.textContent=c.c==='0'?'Напишіть номер з кодом країни, наприклад +48…':'Номер, як його набирають у '+c.n+' (без +'+c.c+')';return}
+  if(!m){h.className='telh ok';h.textContent='✓ +'+(x.cc?x.cc+' '+tgrp(x.nat):tgrp(x.full));return}h.className=full?'telh bad':'telh';h.textContent=m;return}
+ const n=telNorm(el.value);const m=telMsg(n);
  if(!el.value.trim()){h.className='telh';h.textContent='Можна починати з 0, як звикли: 067…';return}
  if(!m){h.className='telh ok';h.textContent='✓ +380 '+telFmt(n.d);return}
  if(!full&&!n.foreign&&!n.long){h.className='telh';h.textContent=m.replace('. Перевірте, будь ласка.','');return}
  h.className='telh bad';h.textContent=m}
-function telInput(){telShow(false)}
+function telInput(){const el=$('tel'),s=el.value.trim();
+ if(/^(\+|00)/.test(s)){const d=s.replace(/\D/g,'').replace(/^00/,'');const c=ccFind(d);if(c&&(c.c!=='380'||d.length>3)){$('cc').value=c.c;el.value=d.slice(c.c.length);ccChange(true)}}
+ telShow(false)}
+/* 25.12 (2): номер іншої країни. Довжина — цифри після коду країни (без 0 на початку). Посилка по Україні — на український номер одержувача. */
+const CC=[['380','🇺🇦','Україна',[9]],['48','🇵🇱','Польща',[9]],['373','🇲🇩','Молдова',[8]],['40','🇷🇴','Румунія',[9]],['420','🇨🇿','Чехія',[9]],['421','🇸🇰','Словаччина',[9]],['36','🇭🇺','Угорщина',[9]],['49','🇩🇪','Німеччина',[10,11]],['370','🇱🇹','Литва',[8]],['371','🇱🇻','Латвія',[8]],['372','🇪🇪','Естонія',[7,8]],['39','🇮🇹','Італія',[9,10]],['34','🇪🇸','Іспанія',[9]],['351','🇵🇹','Португалія',[9]],['33','🇫🇷','Франція',[9]],['31','🇳🇱','Нідерланди',[9]],['32','🇧🇪','Бельгія',[9]],['43','🇦🇹','Австрія',[10,11,12]],['41','🇨🇭','Швейцарія',[9]],['353','🇮🇪','Ірландія',[9]],['44','🇬🇧','Велика Британія',[10]],['47','🇳🇴','Норвегія',[8]],['46','🇸🇪','Швеція',[9]],['45','🇩🇰','Данія',[8]],['358','🇫🇮','Фінляндія',[9,10]],['359','🇧🇬','Болгарія',[9]],['995','🇬🇪','Грузія',[9]],['972','🇮🇱','Ізраїль',[9]],['90','🇹🇷','Туреччина',[10]],['1','🇺🇸','США, Канада',[10]],['0','🌍','Інша країна',[]]].map(r=>({c:r[0],f:r[1],n:r[2],L:r[3]}));
+const ccCur=()=>CC.find(c=>c.c===(($('cc')||{}).value||'380'))||CC[0];
+function ccFind(d){for(let k=3;k>=1;k--){const c=CC.find(x=>x.c!=='0'&&x.c===d.slice(0,k));if(c)return c}return null}
+function intlNorm(c,raw){let d=String(raw||'').replace(/\D/g,'');
+ if(c.c==='0'){d=d.replace(/^00/,'');const k=ccFind(d);if(k&&k.c!=='0')return intlNorm(k,d.slice(k.c.length));return{full:d,cc:'',nat:d,other:true}}
+ if(d.startsWith('00'+c.c))d=d.slice(2+c.c.length);else if(d.startsWith(c.c)&&d.length>Math.max(...c.L))d=d.slice(c.c.length);
+ if(c.c!=='39')d=d.replace(/^0/,'');return{full:c.c+d,cc:c.c,nat:d}}
+function intlMsg(c,x){if(!x.nat)return 'Впишіть свій номер телефону.';
+ if(x.cc==='380')return 'Це український номер: оберіть 🇺🇦 +380 у списку зліва.';c=CC.find(k=>k.c===x.cc)||c;
+ if(x.other){if(x.full.startsWith('380'))return 'Це український номер: оберіть 🇺🇦 +380.';return x.full.length<8?'Впишіть номер повністю, з кодом країни, наприклад +48 501 234 567.':x.full.length>15?'Забагато цифр, перевірте номер.':''}
+ const mx=Math.max(...c.L),mn=Math.min(...c.L);if(x.nat.length>mx)return 'Забагато цифр: після +'+c.c+' має бути '+c.L.join(' або ')+'.';
+ if(x.nat.length<mn){const k=mn-x.nat.length;return 'У номері бракує '+k+' '+(k===1?'цифри':'цифр')+': після +'+c.c+' має бути '+c.L.join(' або ')+'.'}return ''}
+const tgrp=d=>d.replace(/(\d{3})(?=\d)/g,'$1 ');
+function tel2Show(full){const el=$('tel2'),h=$('tel2H');if(!el||!h)return;const n=telNorm(el.value),m=telMsg(n);
+ if(!el.value.trim()){h.className='telh';h.textContent='Можна починати з 0: 067…';return}
+ if(!m){h.className='telh ok';h.textContent='✓ +380 '+telFmt(n.d);return}
+ h.className=full||n.foreign||n.long?'telh bad':'telh';h.textContent=full||n.foreign||n.long?m:m.replace('. Перевірте, будь ласка.','')}
+function ccChange(keep){const c=ccCur(),ua=c.c==='380',el=$('tel');
+ $('uaBox').classList.toggle('on',!ua);$('tel2').required=!ua;$('telL').textContent=ua?'Телефон одержувача':'Ваш телефон для зв\'язку';
+ el.placeholder=ua?'67 123 45 67':c.c==='0'?'+ код країни і номер':'номер без +'+c.c;if(!keep)el.value='';telShow(false);if(!ua)tel2Show(false)}
 function fillForm(){
- $('town').oninput=onCity;$('wh').oninput=onWh;$('wh').onfocus=onWh;$('tel').oninput=telInput;$('tel').onblur=()=>{const el=$('tel'),n=telNorm(el.value);if(!telMsg(n))el.value=telFmt(n.d);telShow(true)};
+ $('town').oninput=onCity;$('wh').oninput=onWh;$('wh').onfocus=onWh;$('cc').innerHTML=CC.map(c=>'<option value="'+c.c+'">'+c.f+' '+(c.c==='0'?'Інша':'+'+c.c)+'</option>').join('');$('cc').onchange=()=>ccChange(false);
+ $('tel').oninput=telInput;$('tel').onblur=()=>{const el=$('tel');if(ccCur().c==='380'){const n=telNorm(el.value);if(!telMsg(n))el.value=telFmt(n.d)}else{const c=ccCur(),x=intlNorm(c,el.value);if(!intlMsg(c,x))el.value=c.c==='0'?'+'+tgrp(x.full):tgrp(x.nat)}telShow(true)};
+ $('tel2').oninput=()=>tel2Show(false);$('tel2').onblur=()=>{const el=$('tel2'),n=telNorm(el.value);if(!telMsg(n))el.value=telFmt(n.d);tel2Show(true)};
  ['dl1','dl2','dl3'].forEach(k=>$(k).onchange=dlChange);
- try{const s=JSON.parse(localStorage.getItem('agForm2')||'{}');if(s.fio)$('fio').value=s.fio;if(s.tel){const n=telNorm(s.tel);if(!n.foreign&&n.d.length===9)$('tel').value=telFmt(n.d)}if(s.a)$('addr').value=s.a;
+ try{const s=JSON.parse(localStorage.getItem('agForm2')||'{}');if(s.fio)$('fio').value=s.fio;if(s.ct&&s.cc&&CC.find(c=>c.c===s.cc)){$('cc').value=s.cc;ccChange(true);$('tel').value=tgrp(String(s.ct).slice(s.cc.length));if(s.tel){const n=telNorm(s.tel);if(n.d.length===9)$('tel2').value=telFmt(n.d)}}
+  else if(s.tel){const n=telNorm(s.tel);if(!n.foreign&&n.d.length===9)$('tel').value=telFmt(n.d)}if(s.a)$('addr').value=s.a;
   if(s.dl==='pm')$('dl2').checked=true;if(s.dl==='courier')$('dl3').checked=true;if(s.pay==='fop')$('pay2').checked=true;
   if(s.city&&s.city.r){F.city=s.city;$('town').value=s.city.n;loadWh();if(s.wh&&s.wh.r){F.wh=s.wh;$('wh').value=s.wh.n}}}catch(e){}
+ if(ccCur().c!=='380'){$('uaBox').classList.add('on');$('tel2').required=true}
  dlChange()}
 const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 const sum=()=>Object.keys(cart).reduce((a,i)=>a+items[i].p*cart[i],0);
